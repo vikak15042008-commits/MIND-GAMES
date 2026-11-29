@@ -1,10 +1,11 @@
+
 #include "../include/game.h"
 
 #include <limits>
 #include <random>
 #include <vector>
 
-// Считывание целого числа с защитой от некорректного ввода
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -13,7 +14,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n'
@@ -24,14 +26,16 @@ namespace
     }
 }
 
+// Испытание «Память»
 int playMemory()
 {
     std::cout << "\n====================================\n";
-    std::cout << " MEMORY\n";
+    std::cout << "               ПАМЯТЬ\n";
     std::cout << "====================================\n";
-    std::cout << "Remember the sequence of numbers.\n";
-    std::cout << "You will see the sequence and then enter it.\n";
-    std::cout << "There are 5 rounds. Each correct answer gives 20 points.\n";
+
+    std::cout << "Запоминайте последовательности чисел.\n";
+    std::cout << "Сначала вы увидите числа, затем должны будете их повторить.\n";
+    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
 
     std::random_device device;
     std::mt19937 generator(device());
@@ -49,34 +53,36 @@ int playMemory()
             sequence.push_back(digit(generator));
         }
 
-        std::cout << "\nRound " << round << " of 5\n";
-        std::cout << "Remember these numbers:\n\n";
+        std::cout << "\nРаунд " << round << " из 5\n";
+        std::cout << "Запомните последовательность:\n\n";
 
         for (int number : sequence)
         {
             std::cout << number << " ";
         }
 
-        std::cout << "\n\nPress ENTER when you are ready to hide the sequence.";
+        std::cout << "\n\nНажмите Enter, чтобы скрыть последовательность.";
 
-        if (round == 1){
-            std :: cin.get();
+        if (round == 1)
+        {
+            std::cin.get();
         }
-        else{
-        std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n'
-        );
-        std::cin.get();
+        else
+        {
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n'
+            );
+            std::cin.get();
         }
 
-        // Прокручиваем экран, чтобы скрыть последовательность
+        // Очищаем экран, чтобы скрыть последовательность
         for (int i = 0; i < 30; ++i)
         {
             std::cout << '\n';
         }
 
-        std::cout << "Enter the " << sequenceLength
-                  << " numbers in the correct order:\n";
+        std::cout << "Введите " << sequenceLength
+                  << " чисел в правильном порядке:\n";
 
         bool correct = true;
 
@@ -92,13 +98,13 @@ int playMemory()
 
         if (correct)
         {
-            std::cout << "Correct! +20 points\n";
+            std::cout << "Правильно! +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect sequence. +0 points\n";
-            std::cout << "Correct sequence: ";
+            std::cout << "Неправильно. +0 баллов\n";
+            std::cout << "Правильная последовательность: ";
 
             for (int number : sequence)
             {
@@ -108,11 +114,11 @@ int playMemory()
             std::cout << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nMEMORY completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ПАМЯТЬ» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }

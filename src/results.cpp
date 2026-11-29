@@ -12,55 +12,67 @@ void calculateResults(GameResults& results)
         results.patternScore;
 }
 
-// Определение уровня игрока
+// Отображение итоговых результатов
 void showResults(const GameResults& results)
 {
     std::cout << "\n";
     std::cout << "========================================\n";
-    std::cout << "              GAME RESULTS\n";
+    std::cout << "             ИТОГИ ИГРЫ\n";
     std::cout << "========================================\n";
 
-    std::cout << "\nPlayer: " << results.playerName << "\n";
+    std::cout << "\nИгрок: " << results.playerName << "\n";
 
-    std::cout << "\nYour scores:\n";
+    std::cout << "\nРЕЗУЛЬТАТЫ ИСПЫТАНИЙ:\n";
     std::cout << "----------------------------------------\n";
 
-    std::cout << "MEMORY:    " << results.memoryScore << "/100\n";
-    std::cout << "ATTENTION: " << results.attentionScore << "/100\n";
-    std::cout << "LOGIC:     " << results.logicScore << "/100\n";
-    std::cout << "MATH:      " << results.mathScore << "/100\n";
-    std::cout << "PATTERN:   " << results.patternScore << "/100\n";
+    std::cout << "ПАМЯТЬ:          "
+              << results.memoryScore << "/100\n";
+
+    std::cout << "ВНИМАНИЕ:        "
+              << results.attentionScore << "/100\n";
+
+    std::cout << "ЛОГИКА:          "
+              << results.logicScore << "/100\n";
+
+    std::cout << "МАТЕМАТИКА:      "
+              << results.mathScore << "/100\n";
+
+    std::cout << "ЗАКОНОМЕРНОСТИ:  "
+              << results.patternScore << "/100\n";
 
     std::cout << "----------------------------------------\n";
-    std::cout << "TOTAL SCORE: " << results.totalScore << "/500\n";
 
+    std::cout << "ОБЩИЙ РЕЗУЛЬТАТ: "
+              << results.totalScore << "/500 баллов\n";
+
+    // Определение уровня игрока
     std::string level;
 
     if (results.totalScore >= 450)
     {
-        level = "GENIUS";
+        level = "ГЕНИЙ";
     }
     else if (results.totalScore >= 350)
     {
-        level = "ANALYST";
+        level = "АНАЛИТИК";
     }
     else if (results.totalScore >= 250)
     {
-        level = "THINKER";
+        level = "МЫСЛИТЕЛЬ";
     }
     else if (results.totalScore >= 150)
     {
-        level = "OBSERVER";
+        level = "НАБЛЮДАТЕЛЬ";
     }
     else
     {
-        level = "BEGINNER";
+        level = "НОВИЧОК";
     }
 
-    std::cout << "\nYOUR LEVEL: " << level << "\n";
+    std::cout << "\nВАШ УРОВЕНЬ: " << level << "\n";
 
-    // Определение сильной и слабой стороны
-    int scores[5] =
+    // Определение сильной и слабой сторон
+    const int scores[5] =
     {
         results.memoryScore,
         results.attentionScore,
@@ -71,11 +83,11 @@ void showResults(const GameResults& results)
 
     const std::string names[5] =
     {
-        "MEMORY",
-        "ATTENTION",
-        "LOGIC",
-        "MATH",
-        "PATTERN"
+        "ПАМЯТЬ",
+        "ВНИМАНИЕ",
+        "ЛОГИКА",
+        "МАТЕМАТИКА",
+        "ЗАКОНОМЕРНОСТИ"
     };
 
     int highest = scores[0];
@@ -94,27 +106,29 @@ void showResults(const GameResults& results)
         }
     }
 
-    std::cout << "\nYOUR STRONGEST SKILL:\n";
+    std::cout << "\nВАША СИЛЬНАЯ СТОРОНА:\n";
 
     for (int i = 0; i < 5; ++i)
     {
         if (scores[i] == highest)
         {
-            std::cout << "- " << names[i] << " (" << highest << "/100)\n";
+            std::cout << "- " << names[i]
+                      << " (" << highest << "/100)\n";
         }
     }
 
-    std::cout << "\nSKILL TO IMPROVE:\n";
+    std::cout << "\nЧТО МОЖНО УЛУЧШИТЬ:\n";
 
     for (int i = 0; i < 5; ++i)
     {
         if (scores[i] == lowest)
         {
-            std::cout << "- " << names[i] << " (" << lowest << "/100)\n";
+            std::cout << "- " << names[i]
+                      << " (" << lowest << "/100)\n";
         }
     }
 
     std::cout << "\n========================================\n";
-    std::cout << "       THANK YOU FOR PLAYING!\n";
+    std::cout << "          СПАСИБО ЗА ИГРУ!\n";
     std::cout << "========================================\n";
 }

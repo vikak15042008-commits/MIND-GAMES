@@ -1,8 +1,10 @@
+
 #include "../include/game.h"
 
 #include <limits>
 #include <string>
 
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -11,7 +13,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n'
@@ -22,13 +25,15 @@ namespace
     }
 }
 
+// Испытание «Внимание»
 int playAttention()
 {
     std::cout << "\n====================================\n";
-    std::cout << " ATTENTION\n";
+    std::cout << "              ВНИМАНИЕ\n";
     std::cout << "====================================\n";
-    std::cout << "Count how many times the target letter appears.\n";
-    std::cout << "There are 5 rounds. Each correct answer gives 20 points.\n";
+
+    std::cout << "Посчитайте, сколько раз встречается заданный символ.\n";
+    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
 
     const std::string sequences[5] =
     {
@@ -48,11 +53,13 @@ int playAttention()
 
     for (int round = 0; round < 5; ++round)
     {
-        std::cout << "\nRound " << round + 1 << " of 5\n";
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
 
-        std::cout << "Sequence: " << sequences[round] << '\n';
-        std::cout << "How many times does the symbol '"
-                  << targets[round] << "' appear?\n";
+        std::cout << "Последовательность: "
+                  << sequences[round] << '\n';
+
+        std::cout << "Сколько раз встречается символ '"
+                  << targets[round] << "'?\n";
 
         int correctCount = 0;
 
@@ -64,25 +71,25 @@ int playAttention()
             }
         }
 
-        std::cout << "Your answer: ";
+        std::cout << "Ваш ответ: ";
         int answer = readNumber();
 
         if (answer == correctCount)
         {
-            std::cout << "Correct! +20 points\n";
+            std::cout << "Правильно! +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect. +0 points\n";
-            std::cout << "Correct answer: " << correctCount << '\n';
+            std::cout << "Неправильно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctCount << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nATTENTION completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ВНИМАНИЕ» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }

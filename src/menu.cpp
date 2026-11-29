@@ -18,7 +18,7 @@ namespace
                 return -1;
             }
 
-            std::cout << "Please enter a number: ";
+            std::cout << "Введите номер пункта: ";
 
             std::cin.clear();
             std::cin.ignore(
@@ -36,7 +36,7 @@ namespace
     // Ожидание нажатия Enter
     void pauseForEnter()
     {
-        std::cout << "\nPress ENTER to continue...";
+        std::cout << "\nНажмите Enter, чтобы продолжить...";
         std::cin.get();
     }
 
@@ -45,20 +45,22 @@ namespace
     {
         GameResults results;
 
-        std::cout << "\n====================================\n";
-        std::cout << "          START GAME\n";
-        std::cout << "====================================\n";
+        std::cout << "\n";
+        std::cout << "========================================\n";
+        std::cout << "               НОВАЯ ИГРА\n";
+        std::cout << "========================================\n";
 
-        std::cout << "Enter your name: ";
+        std::cout << "\nВведите ваше имя: ";
         std::getline(std::cin, results.playerName);
 
         if (results.playerName.empty())
         {
-            results.playerName = "Player";
+            results.playerName = "Игрок";
         }
 
-        std::cout << "\nWelcome, " << results.playerName << "!\n";
-        std::cout << "Let's test your mind!\n";
+        std::cout << "\nДобро пожаловать, "
+                  << results.playerName << "!\n";
+        std::cout << "Приготовьтесь проверить свои способности!\n";
 
         pauseForEnter();
 
@@ -83,18 +85,18 @@ void showMenu()
     while (running)
     {
         std::cout << "\n";
-        std::cout << "====================================\n";
-        std::cout << "          MIND GAMES\n";
-        std::cout << "          TEST YOUR MIND\n";
-        std::cout << "====================================\n";
+        std::cout << "========================================\n";
+        std::cout << "              MIND GAMES\n";
+        std::cout << "          ПРОВЕРЬ СВОЙ РАЗУМ\n";
+        std::cout << "========================================\n";
 
         std::cout << "\n";
-        std::cout << "  1. START GAME\n";
-        std::cout << "  2. RULES\n";
-        std::cout << "  3. ABOUT\n";
-        std::cout << "  4. EXIT\n";
+        std::cout << "  1. НАЧАТЬ ИГРУ\n";
+        std::cout << "  2. ПРАВИЛА ИГРЫ\n";
+        std::cout << "  3. О ПРОЕКТЕ\n";
+        std::cout << "  4. ВЫХОД\n";
         std::cout << "\n";
-        std::cout << "Choose an option: ";
+        std::cout << "Выберите пункт меню: ";
 
         int choice = readMenuChoice();
 
@@ -113,8 +115,8 @@ void showMenu()
                 break;
 
             case 4:
-                std::cout << "\nThank you for playing MIND GAMES!\n";
-                std::cout << "Goodbye!\n";
+                std::cout << "\nСпасибо за игру!\n";
+                std::cout << "До новых встреч!\n";
                 running = false;
                 break;
 
@@ -125,7 +127,8 @@ void showMenu()
                 }
                 else
                 {
-                    std::cout << "\nInvalid option. Please choose 1-4.\n";
+                    std::cout << "\nНеверный выбор. "
+                              << "Введите число от 1 до 4.\n";
                 }
                 break;
         }
@@ -135,23 +138,24 @@ void showMenu()
 // Правила игры
 void showRules()
 {
-    std::cout << "\n====================================\n";
-    std::cout << "              RULES\n";
-    std::cout << "====================================\n";
+    std::cout << "\n";
+    std::cout << "========================================\n";
+    std::cout << "              ПРАВИЛА ИГРЫ\n";
+    std::cout << "========================================\n";
 
-    std::cout << "\nThe game contains 5 challenges:\n\n";
+    std::cout << "\nВ игре вас ждут пять испытаний:\n\n";
 
-    std::cout << "1. MEMORY - Remember number sequences.\n";
-    std::cout << "2. ATTENTION - Find and count symbols.\n";
-    std::cout << "3. LOGIC - Solve number sequences.\n";
-    std::cout << "4. MATH - Solve mathematical problems.\n";
-    std::cout << "5. PATTERN - Find missing symbols.\n";
+    std::cout << "1. ПАМЯТЬ — запоминайте последовательности чисел.\n";
+    std::cout << "2. ВНИМАНИЕ — находите и считайте символы.\n";
+    std::cout << "3. ЛОГИКА — продолжайте числовые последовательности.\n";
+    std::cout << "4. МАТЕМАТИКА — решайте математические примеры.\n";
+    std::cout << "5. ЗАКОНОМЕРНОСТИ — находите пропущенные символы.\n";
 
-    std::cout << "\nScoring system:\n";
-    std::cout << "- Each challenge contains 5 rounds.\n";
-    std::cout << "- Each correct answer gives 20 points.\n";
-    std::cout << "- Maximum score per challenge: 100 points.\n";
-    std::cout << "- Maximum total score: 500 points.\n";
+    std::cout << "\nСистема начисления баллов:\n";
+    std::cout << "- В каждом испытании пять заданий.\n";
+    std::cout << "- За каждый правильный ответ начисляется 20 баллов.\n";
+    std::cout << "- Максимум за одно испытание — 100 баллов.\n";
+    std::cout << "- Максимальный общий результат — 500 баллов.\n";
 
     pauseForEnter();
 }
@@ -159,23 +163,24 @@ void showRules()
 // Информация о проекте
 void showAbout()
 {
-    std::cout << "\n====================================\n";
-    std::cout << "              ABOUT\n";
-    std::cout << "====================================\n";
+    std::cout << "\n";
+    std::cout << "========================================\n";
+    std::cout << "                 О ПРОЕКТЕ\n";
+    std::cout << "========================================\n";
 
-    std::cout << "\nMIND GAMES - TEST YOUR MIND\n\n";
+    std::cout << "\nMIND GAMES — ПРОВЕРЬ СВОЙ РАЗУМ\n\n";
 
-    std::cout << "An educational console game written in C++.\n";
-    std::cout << "The project contains five mental challenges.\n\n";
+    std::cout << "Образовательная консольная игра, написанная на C++.\n";
+    std::cout << "Проект включает пять интеллектуальных испытаний.\n\n";
 
-    std::cout << "The game helps players practice:\n";
-    std::cout << "- Memory\n";
-    std::cout << "- Attention\n";
-    std::cout << "- Logical thinking\n";
-    std::cout << "- Mathematical skills\n";
-    std::cout << "- Pattern recognition\n\n";
+    std::cout << "Игра помогает тренировать:\n";
+    std::cout << "- Память\n";
+    std::cout << "- Внимание\n";
+    std::cout << "- Логическое мышление\n";
+    std::cout << "- Математические навыки\n";
+    std::cout << "- Распознавание закономерностей\n\n";
 
-    std::cout << "Developed as a student team project.\n";
+    std::cout << "Разработано в рамках студенческого командного проекта.\n";
 
     pauseForEnter();
 }
