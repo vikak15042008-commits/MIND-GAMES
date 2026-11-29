@@ -1,0 +1,14 @@
+# Executable files
+*.exe
+*.out
+
+# Build folders
+build/
+cmake-build-*/
+
+# Visual Studio Code local settings
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
