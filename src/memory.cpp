@@ -13,11 +13,11 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
-            std::cin.clear();
+            std::cout << "\n\nPress ENTER when you are ready to hide the sequence.";
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n'
             );
+            std :: cin.get();
         }
 
         return number;
