@@ -59,10 +59,15 @@ int playMemory()
 
         std::cout << "\n\nPress ENTER when you are ready to hide the sequence.";
 
+        if (round == 1){
+            std :: cin.get();
+        }
+        else{
         std::cin.ignore(
             std::numeric_limits<std::streamsize>::max(), '\n'
         );
         std::cin.get();
+        }
 
         // Прокручиваем экран, чтобы скрыть последовательность
         for (int i = 0; i < 30; ++i)
