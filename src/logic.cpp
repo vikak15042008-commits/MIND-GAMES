@@ -1,7 +1,9 @@
+
 #include "../include/game.h"
 
 #include <limits>
 
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -10,7 +12,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n'
@@ -21,13 +24,15 @@ namespace
     }
 }
 
+// Испытание «Логика»
 int playLogic()
 {
     std::cout << "\n====================================\n";
-    std::cout << "               LOGIC\n";
+    std::cout << "                ЛОГИКА\n";
     std::cout << "====================================\n";
-    std::cout << "Find the next number in each sequence.\n";
-    std::cout << "There are 5 rounds. Each correct answer gives 20 points.\n";
+
+    std::cout << "Найдите следующее число в каждой последовательности.\n";
+    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
 
     const int sequences[5][4] =
     {
@@ -47,9 +52,9 @@ int playLogic()
 
     for (int round = 0; round < 5; ++round)
     {
-        std::cout << "\nRound " << round + 1 << " of 5\n";
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
 
-        std::cout << "Sequence: ";
+        std::cout << "Последовательность: ";
 
         for (int i = 0; i < 4; ++i)
         {
@@ -57,26 +62,26 @@ int playLogic()
         }
 
         std::cout << "?\n";
-        std::cout << "Your answer: ";
+        std::cout << "Ваш ответ: ";
 
         int answer = readNumber();
 
         if (answer == answers[round])
         {
-            std::cout << "Correct! +20 points\n";
+            std::cout << "Правильно! +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect. +0 points\n";
-            std::cout << "Correct answer: " << answers[round] << '\n';
+            std::cout << "Неправильно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << answers[round] << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nLOGIC completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ЛОГИКА» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }
