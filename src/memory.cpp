@@ -1,13 +1,126 @@
 
 #include "../include/game.h"
 
+#include <chrono>
+#include <thread>
 #include <limits>
 #include <random>
 #include <vector>
 
-// Вспомогательная функция для чтения числа
+#ifdef _WIN32
+    #include <conio.h>
+#else
+    #include <termios.h>
+    #include <unistd.h>
+    #include <sys/select.h>
+#endif
+
 namespace
 {
+    // Ожидание нажатия Enter или окончания времени
+    // true — Enter нажат, false — время истекло
+    bool waitForEnterOrTimeout(int seconds)
+    {
+        auto start = std::chrono::steady_clock::now();
+
+#ifdef _WIN32
+        while (true)
+        {
+            auto elapsed =
+                std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::steady_clock::now() - start
+                ).count();
+
+            if (elapsed >= seconds)
+            {
+                break;
+            }
+
+            std::cout << "\rОсталось времени: "
+                      << (seconds - elapsed)
+                      << " сек. "
+                      << std::flush;
+
+            if (_kbhit())
+            {
+                int ch = _getch();
+
+                if (ch == '\r' || ch == '\n')
+                {
+                    std::cout << "\r                         \r";
+                    return true;
+                }
+            }
+
+            std::this_thread::sleep_for(
+                std::chrono::milliseconds(50)
+            );
+        }
+
+#else
+        termios oldt, newt;
+
+        tcgetattr(STDIN_FILENO, &oldt);
+        newt = oldt;
+        newt.c_lflag &= ~(ICANON | ECHO);
+
+        tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+        bool pressed = false;
+
+        while (true)
+        {
+            auto elapsed =
+                std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::steady_clock::now() - start
+                ).count();
+
+            if (elapsed >= seconds)
+            {
+                break;
+            }
+
+            std::cout << "\rОсталось времени: "
+                      << (seconds - elapsed)
+                      << " сек. "
+                      << std::flush;
+
+            fd_set fds;
+            FD_ZERO(&fds);
+            FD_SET(STDIN_FILENO, &fds);
+
+            timeval tv{0, 50000};
+
+            if (select(
+                STDIN_FILENO + 1,
+                &fds,
+                nullptr,
+                nullptr,
+                &tv
+            ) > 0)
+            {
+                char ch;
+
+                if (read(STDIN_FILENO, &ch, 1) == 1
+                    && ch == '\n')
+                {
+                    pressed = true;
+                    break;
+                }
+            }
+        }
+
+        tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+
+        std::cout << "\r                         \r";
+        return pressed;
+#endif
+
+        std::cout << "\r                         \r";
+        return false;
+    }
+
+    // Чтение числа
     int readNumber()
     {
         int number;
@@ -17,8 +130,10 @@ namespace
             std::cout << "Введите корректное число: ";
 
             std::cin.clear();
+
             std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
+                std::numeric_limits<std::streamsize>::max(),
+                '\n'
             );
         }
 
@@ -61,21 +176,12 @@ int playMemory()
             std::cout << number << " ";
         }
 
-        std::cout << "\n\nНажмите Enter, чтобы скрыть последовательность.";
+        std::cout << "\n\nУ вас есть 10 секунд, чтобы запомнить последовательность.\n";
+        std::cout << "Нажмите Enter, чтобы скрыть её раньше.\n";
 
-        if (round == 1)
-        {
-            std::cin.get();
-        }
-        else
-        {
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-            std::cin.get();
-        }
+        waitForEnterOrTimeout(10);
 
-        // Очищаем экран, чтобы скрыть последовательность
+        // Скрываем последовательность
         for (int i = 0; i < 30; ++i)
         {
             std::cout << '\n';
@@ -114,7 +220,8 @@ int playMemory()
             std::cout << '\n';
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «ПАМЯТЬ» завершено!\n";
