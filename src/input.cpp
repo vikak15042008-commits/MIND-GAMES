@@ -33,26 +33,44 @@ bool readNumber(int& number)
     return true;
 }
 
-// Ввод строки с ограничением по времени
+// Ввод строки с ограничением по времени и обратным отсчётом
 bool readLineWithTimeout(std::string& answer, int seconds)
 {
     answer.clear();
 
     const auto start = std::chrono::steady_clock::now();
-    const auto duration = std::chrono::seconds(seconds);
+    int previousRemaining = -1;
 
-    std::cout << "У вас " << seconds
-              << " секунд. Введите ответ: " << std::flush;
-
-    while (std::chrono::steady_clock::now() - start < duration)
+    while (true)
     {
+        auto elapsed =
+            std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - start
+            ).count();
+
+        int remaining = seconds - static_cast<int>(elapsed);
+
+        if (remaining <= 0)
+        {
+            break;
+        }
+
+        if (remaining != previousRemaining)
+        {
+            std::cout << "\rОсталось времени: "
+                      << remaining << " сек. "
+                      << std::flush;
+
+            previousRemaining = remaining;
+        }
+
         if (_kbhit())
         {
             int key = _getch();
 
             if (key == '\r')
             {
-                std::cout << '\n';
+                std::cout << "\n";
                 return true;
             }
 
