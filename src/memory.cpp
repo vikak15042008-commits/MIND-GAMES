@@ -3,7 +3,6 @@
 
 #include <chrono>
 #include <thread>
-#include <limits>
 #include <random>
 #include <vector>
 
@@ -122,26 +121,6 @@ namespace
         std::cout << "\r                         \r";
         return false;
     }
-
-    // Чтение числа
-    int readNumber()
-    {
-        int number;
-
-        while (!(std::cin >> number))
-        {
-            std::cout << "Введите корректное число: ";
-
-            std::cin.clear();
-
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(),
-                '\n'
-            );
-        }
-
-        return number;
-    }
 }
 
 // Испытание «Память»
@@ -197,7 +176,13 @@ int playMemory()
 
         for (int i = 0; i < sequenceLength; ++i)
         {
-            int answer = readNumber();
+            int answer;
+
+            if (!readNumber(answer))
+            {
+                std::cout << "\nВвод завершён. Испытание остановлено.\n";
+                return score;
+            }
 
             if (answer != sequence[i])
             {

@@ -1,29 +1,7 @@
 
 #include "../include/game.h"
 
-#include <limits>
 #include <string>
-
-// Вспомогательная функция для чтения числа
-namespace
-{
-    int readNumber()
-    {
-        int number;
-
-        while (!(std::cin >> number))
-        {
-            std::cout << "Введите корректное число: ";
-
-            std::cin.clear();
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-        }
-
-        return number;
-    }
-}
 
 // Испытание «Внимание»
 int playAttention()
@@ -72,7 +50,13 @@ int playAttention()
         }
 
         std::cout << "Ваш ответ: ";
-        int answer = readNumber();
+        int answer;
+
+        if (!readNumber(answer))
+        {
+           std::cout << "\nВвод завершён. Испытание остановлено.\n";
+           return score;
+        }
 
         if (answer == correctCount)
         {
