@@ -1,3 +1,4 @@
+
 #include "../include/game.h"
 #include <iostream>
 #include <limits>
@@ -5,6 +6,7 @@
 #include <chrono>
 #include <array>
 
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -13,7 +15,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
@@ -22,6 +25,7 @@ namespace
     }
 }
 
+// Испытание «Логика»
 int playLogic()
 {
     std::random_device rd;
@@ -35,10 +39,10 @@ int playLogic()
     const int timeLimit = 10;
 
     std::cout << "\n========================================\n";
-    std::cout << "                 LOGIC\n";
+    std::cout << "                 ЛОГИКА\n";
     std::cout << "========================================\n";
-    std::cout << "Find the missing number in each sequence.\n";
-    std::cout << "There are 5 rounds. You have " << timeLimit << " seconds per round!\n";
+    std::cout << "Найдите пропущенное число в каждой последовательности.\n";
+    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
 
     int score = 0;
 
@@ -85,8 +89,8 @@ int playLogic()
         int missingIndex = missingDist(gen);
         int correctAnswer = seq[missingIndex];
 
-        std::cout << "\nRound " << round + 1 << " of 5\n";
-        std::cout << "Sequence: ";
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "Последовательность: ";
 
         for (int i = 0; i < 5; ++i)
         {
@@ -100,7 +104,7 @@ int playLogic()
             }
         }
 
-        std::cout << "\nYour answer (" << timeLimit << "s limit): ";
+        std::cout << "\nВаш ответ(лимит " << timeLimit << " сек.): ";
 
         auto startTime = std::chrono::steady_clock::now();
         int answer = readNumber();
@@ -111,25 +115,25 @@ int playLogic()
 
         if (elapsedMs > timeLimit * 1000)
         {
-            std::cout << "Time's up! (" << elapsedSec << "s). +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
         else if (answer == correctAnswer)
         {
-            std::cout << "Correct! (" << elapsedSec << "s) +20 points\n";
+            std::cout << "Верно! (" << elapsedSec << "сек.) +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect. +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Неверно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nLOGIC completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ЛОГИКА» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }

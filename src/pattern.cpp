@@ -1,3 +1,4 @@
+
 #include "../include/game.h"
 #include <iostream>
 #include <string>
@@ -5,6 +6,7 @@
 #include <cctype>
 #include <chrono>
 
+// Испытание «Закономерности»
 int playPattern()
 {
     std::random_device rd;
@@ -19,10 +21,10 @@ int playPattern()
     const int timeLimit = 10;
 
     std::cout << "\n========================================\n";
-    std::cout << "                PATTERN\n";
+    std::cout << "                ЗАКОНОМЕРНОСТИ\n";
     std::cout << "========================================\n";
-    std::cout << "Find the missing symbol in each pattern.\n";
-    std::cout << "There are 5 rounds. You have " << timeLimit << " seconds per round!\n";
+    std::cout << "Найдите пропущенный символ в каждом ряду.\n";
+    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
 
     int score = 0;
 
@@ -98,8 +100,8 @@ int playPattern()
         char correctAnswer = pattern[missingIndex];
         pattern[missingIndex] = '?';
 
-        std::cout << "\nRound " << round + 1 << " of 5\n";
-        std::cout << "Pattern: ";
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "Последовательность: ";
         for (size_t i = 0; i < pattern.size(); ++i)
         {
             std::cout << pattern[i];
@@ -110,7 +112,7 @@ int playPattern()
         }
         std::cout << '\n';
 
-        std::cout << "Enter the missing symbol (" << timeLimit << "s limit): ";
+        std::cout << "Введите пропущенный символ(лимит " << timeLimit << "сек.): ";
 
         auto startTime = std::chrono::steady_clock::now();
         std::string answer;
@@ -122,26 +124,26 @@ int playPattern()
 
         if (elapsedMs > timeLimit * 1000)
         {
-            std::cout << "Time's up! (" << elapsedSec << "s). +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
         else if (answer.size() == 1 &&
                  static_cast<char>(std::toupper(static_cast<unsigned char>(answer.front()))) == correctAnswer)
         {
-            std::cout << "Correct! (" << elapsedSec << "s) +20 points\n";
+            std::cout << "Верно! (" << elapsedSec << "сек.) +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect. +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Неверно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nPATTERN completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ЗАКОНОМЕРНОСТИ» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }

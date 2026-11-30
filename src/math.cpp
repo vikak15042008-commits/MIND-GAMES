@@ -1,9 +1,11 @@
+
 #include "../include/game.h"
 #include <iostream>
 #include <limits>
 #include <random>
 #include <chrono>
 
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -12,7 +14,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
@@ -21,6 +24,7 @@ namespace
     }
 }
 
+// Испытание «Математика»
 int playMath()
 {
     std::random_device rd;
@@ -34,10 +38,10 @@ int playMath()
     const int timeLimit = 10;
 
     std::cout << "\n========================================\n";
-    std::cout << "                 MATH\n";
+    std::cout << "                 МАТЕМАТИКА\n";
     std::cout << "========================================\n";
-    std::cout << "Solve the mathematical problems and equations.\n";
-    std::cout << "There are 5 rounds. You have " << timeLimit << " seconds per round!\n";
+    std::cout << "Решите математические примеры и уравнения.\n";
+    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
 
     int score = 0;
 
@@ -46,7 +50,7 @@ int playMath()
         int type = typeDist(gen);
         int correctAnswer = 0;
 
-        std::cout << "\nRound " << round + 1 << " of 5\n";
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
 
         if (type == 0)
         {
@@ -85,7 +89,7 @@ int playMath()
             int result = x * b + c;
             correctAnswer = x;
 
-            std::cout << "Find '?':  ? * " << b << " + " << c << " = " << result << "\n";
+            std::cout << "Найдите '?':  ? * " << b << " + " << c << " = " << result << "\n";
         }
         else if (type == 4)
         {
@@ -105,7 +109,7 @@ int playMath()
             std::cout << "sqrt(" << square << ") * " << b << " = ?\n";
         }
 
-        std::cout << "Your answer (" << timeLimit << "s limit): ";
+        std::cout << "Ваш ответ(лимит " << timeLimit << "сек.): ";
 
         auto startTime = std::chrono::steady_clock::now();
         int answer = readNumber();
@@ -116,25 +120,25 @@ int playMath()
 
         if (elapsedMs > timeLimit * 1000)
         {
-            std::cout << "Time's up! (" << elapsedSec << "s). +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
         else if (answer == correctAnswer)
         {
-            std::cout << "Correct! (" << elapsedSec << "s) +20 points\n";
+            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect. +0 points\n";
-            std::cout << "Correct answer: " << correctAnswer << '\n';
+            std::cout << "Неверно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nMATH completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «МАТЕМАТИКА» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }
