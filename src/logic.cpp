@@ -1,7 +1,10 @@
 
 #include "../include/game.h"
-
+#include <iostream>
 #include <limits>
+#include <random>
+#include <chrono>
+#include <array>
 
 // Вспомогательная функция для чтения числа
 namespace
@@ -15,9 +18,7 @@ namespace
             std::cout << "Введите корректное число: ";
 
             std::cin.clear();
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
 
         return number;
@@ -27,54 +28,105 @@ namespace
 // Испытание «Логика»
 int playLogic()
 {
-    std::cout << "\n====================================\n";
-    std::cout << "                ЛОГИКА\n";
-    std::cout << "====================================\n";
+    std::random_device rd;
+    std::mt19937 gen(rd());
 
-    std::cout << "Найдите следующее число в каждой последовательности.\n";
-    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
+    std::uniform_int_distribution<int> typeDist(0, 3);
+    std::uniform_int_distribution<int> startDist(1, 5);
+    std::uniform_int_distribution<int> stepDist(2, 5);
+    std::uniform_int_distribution<int> missingDist(1, 4);
 
-    const int sequences[5][4] =
-    {
-        {2, 4, 6, 8},
-        {3, 6, 12, 24},
-        {5, 10, 15, 20},
-        {1, 4, 9, 16},
-        {2, 5, 10, 17}
-    };
+    const int timeLimit = 10;
 
-    const int answers[5] =
-    {
-        10, 48, 25, 25, 26
-    };
+    std::cout << "\n========================================\n";
+    std::cout << "                 ЛОГИКА\n";
+    std::cout << "========================================\n";
+    std::cout << "Найдите пропущенное число в каждой последовательности.\n";
+    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
 
     int score = 0;
 
     for (int round = 0; round < 5; ++round)
     {
-        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::array<int, 5> seq{};
+        int type = typeDist(gen);
+        int start = startDist(gen);
+        int step = stepDist(gen);
 
-        std::cout << "Последовательность: ";
-
-        for (int i = 0; i < 4; ++i)
+        if (type == 0)
         {
-            std::cout << sequences[round][i] << " ";
+            for (int i = 0; i < 5; ++i)
+            {
+                seq[i] = start + i * step;
+            }
+        }
+        else if (type == 1)
+        {
+            seq[0] = start;
+            for (int i = 1; i < 5; ++i)
+            {
+                seq[i] = seq[i - 1] * step;
+            }
+        }
+        else if (type == 2)
+        {
+            seq[0] = start;
+            for (int i = 1; i < 5; ++i)
+            {
+                seq[i] = seq[i - 1] * 2 + step;
+            }
+        }
+        else
+        {
+            seq[0] = start;
+            seq[1] = start + step;
+            for (int i = 2; i < 5; ++i)
+            {
+                seq[i] = seq[i - 1] + seq[i - 2];
+            }
         }
 
-        std::cout << "?\n";
-        std::cout << "Ваш ответ: ";
+        int missingIndex = missingDist(gen);
+        int correctAnswer = seq[missingIndex];
 
-        int answer = readNumber();
+        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "Последовательность: ";
 
-        if (answer == answers[round])
+        for (int i = 0; i < 5; ++i)
         {
-            std::cout << "Правильно! +20 баллов\n";
+            if (i == missingIndex)
+            {
+                std::cout << "? ";
+            }
+            else
+            {
+                std::cout << seq[i] << " ";
+            }
+        }
+
+        std::cout << "\nВаш ответ(лимит " << timeLimit << " сек.): ";
+
+        auto startTime = std::chrono::steady_clock::now();
+        int answer = readNumber();
+        auto endTime = std::chrono::steady_clock::now();
+
+        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+        long long elapsedSec = elapsedMs / 1000;
+
+        if (elapsedMs > timeLimit * 1000)
+        {
+            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+        }
+        else if (answer == correctAnswer)
+        {
+            std::cout << "Верно! (" << elapsedSec << "сек.) +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Неправильно. +0 баллов\n";
-            std::cout << "Правильный ответ: " << answers[round] << '\n';
+            std::cout << "Неверно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
         std::cout << "Текущий результат: " << score << "/100 баллов\n";
