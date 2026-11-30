@@ -18,12 +18,12 @@
 namespace
 {
     // Ожидание нажатия Enter или окончания времени
-    // true — Enter нажат, false — время истекло
     bool waitForEnterOrTimeout(int seconds)
     {
         auto start = std::chrono::steady_clock::now();
 
 #ifdef _WIN32
+
         while (true)
         {
             auto elapsed =
@@ -58,9 +58,11 @@ namespace
         }
 
 #else
+
         termios oldt, newt;
 
         tcgetattr(STDIN_FILENO, &oldt);
+
         newt = oldt;
         newt.c_lflag &= ~(ICANON | ECHO);
 
@@ -114,6 +116,7 @@ namespace
 
         std::cout << "\r                         \r";
         return pressed;
+
 #endif
 
         std::cout << "\r                         \r";
