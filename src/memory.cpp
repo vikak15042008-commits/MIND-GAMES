@@ -1,10 +1,90 @@
+#include <chrono>
+#include <thread>
+
+#ifdef _WIN32
+    #include <conio.h>
+#else
+    #include <termios.h>
+    #include <unistd.h>
+    #include <sys/select.h>
+#endif
 #include "../include/game.h"
 
 #include <limits>
 #include <random>
 #include <vector>
 
-// Считывание целого числа с защитой от некорректного ввода
+namespace
+{
+    // Ждёт нажатия ENTER или истечения seconds секунд.
+    // Возвращает true, если ENTER нажат; false — если сработал таймаут.
+    bool waitForEnterOrTimeout(int seconds)
+    {
+        auto start = std::chrono::steady_clock::now();
+
+#ifdef _WIN32
+        while (true)
+        {
+            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - start).count();
+            if (elapsed >= seconds) break;
+
+            std::cout << "\rTime remaining: " << (seconds - elapsed)
+                      << "s " << std::flush;
+
+            if (_kbhit())
+            {
+                int ch = _getch();
+                if (ch == '\r' || ch == '\n')
+                {
+                    std::cout << "\r \r"
+                              << std::flush;
+                    return true;
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+#else
+        termios oldt, newt;
+        tcgetattr(STDIN_FILENO, &oldt);
+        newt = oldt;
+        newt.c_lflag &= ~(ICANON | ECHO);
+        tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+        bool pressed = false;
+        while (true)
+        {
+            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - start).count();
+            if (elapsed >= seconds) break;
+
+            std::cout << "\rTime remaining: " << (seconds - elapsed)
+                      << "s " << std::flush;
+
+            fd_set fds;
+            FD_ZERO(&fds);
+            FD_SET(STDIN_FILENO, &fds);
+            timeval tv{0, 50000}; // 50 мс
+            if (select(STDIN_FILENO + 1, &fds, nullptr, nullptr, &tv) > 0)
+            {
+                char c;
+                if (read(STDIN_FILENO, &c, 1) == 1 && c == '\n')
+                {
+                    pressed = true;
+                    break;
+                }
+            }
+        }
+        tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+        std::cout << "\r \r" << std::flush;
+        return pressed;
+#endif
+        std::cout << "\r \r" << std::flush;
+        return false;
+    }
+}
+
+// Вспомогательная функция для чтения числа
 namespace
 {
     int readNumber()
@@ -13,7 +93,8 @@ namespace
 
         while (!(std::cin >> number))
         {
-            std::cout << "Please enter a valid number: ";
+            std::cout << "Введите корректное число: ";
+
             std::cin.clear();
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n'
@@ -24,14 +105,16 @@ namespace
     }
 }
 
+// Испытание «Память»
 int playMemory()
 {
     std::cout << "\n====================================\n";
-    std::cout << " MEMORY\n";
+    std::cout << "               ПАМЯТЬ\n";
     std::cout << "====================================\n";
-    std::cout << "Remember the sequence of numbers.\n";
-    std::cout << "You will see the sequence and then enter it.\n";
-    std::cout << "There are 5 rounds. Each correct answer gives 20 points.\n";
+
+    std::cout << "Запоминайте последовательности чисел.\n";
+    std::cout << "Сначала вы увидите числа, затем должны будете их повторить.\n";
+    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
 
     std::random_device device;
     std::mt19937 generator(device());
@@ -49,34 +132,27 @@ int playMemory()
             sequence.push_back(digit(generator));
         }
 
-        std::cout << "\nRound " << round << " of 5\n";
-        std::cout << "Remember these numbers:\n\n";
+        std::cout << "\nРаунд " << round << " из 5\n";
+        std::cout << "Запомните последовательность:\n\n";
 
         for (int number : sequence)
         {
             std::cout << number << " ";
         }
 
-        std::cout << "\n\nPress ENTER when you are ready to hide the sequence.";
+        std::cout << "\n\nУ вас есть 10 секунд, чтобы запомнить последовательность."
+                     "Нажмите Enter, когда вы готовы, чтобы скрыть последовательность.\n";
 
-        if (round == 1){
-            std :: cin.get();
-        }
-        else{
-        std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n'
-        );
-        std::cin.get();
-        }
+        waitForEnterOrTimeout(10);
 
-        // Прокручиваем экран, чтобы скрыть последовательность
+        // Очищаем экран, чтобы скрыть последовательность
         for (int i = 0; i < 30; ++i)
         {
             std::cout << '\n';
         }
 
-        std::cout << "Enter the " << sequenceLength
-                  << " numbers in the correct order:\n";
+        std::cout << "Введите " << sequenceLength
+                  << " чисел в правильном порядке:\n";
 
         bool correct = true;
 
@@ -92,13 +168,13 @@ int playMemory()
 
         if (correct)
         {
-            std::cout << "Correct! +20 points\n";
+            std::cout << "Правильно! +20 баллов\n";
             score += 20;
         }
         else
         {
-            std::cout << "Incorrect sequence. +0 points\n";
-            std::cout << "Correct sequence: ";
+            std::cout << "Неправильно. +0 баллов\n";
+            std::cout << "Правильная последовательность: ";
 
             for (int number : sequence)
             {
@@ -108,11 +184,11 @@ int playMemory()
             std::cout << '\n';
         }
 
-        std::cout << "Current score: " << score << "/100\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
-    std::cout << "\nMEMORY completed!\n";
-    std::cout << "Your score: " << score << "/100\n";
+    std::cout << "\nИспытание «ПАМЯТЬ» завершено!\n";
+    std::cout << "Ваш результат: " << score << "/100 баллов\n";
 
     return score;
 }
