@@ -9,6 +9,7 @@ add_executable(MIND_GAMES
     src/main.cpp
     src/menu.cpp
     src/results.cpp
+    src/input.cpp
     src/memory.cpp
     src/attention.cpp
     src/logic.cpp

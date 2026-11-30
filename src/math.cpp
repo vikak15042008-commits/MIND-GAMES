@@ -1,28 +1,10 @@
 
 #include "../include/game.h"
 
-#include <limits>
-
-// Вспомогательная функция для чтения числа
-namespace
-{
-    int readNumber()
-    {
-        int number;
-
-        while (!(std::cin >> number))
-        {
-            std::cout << "Введите корректное число: ";
-
-            std::cin.clear();
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-        }
-
-        return number;
-    }
-}
+#include <algorithm>
+#include <array>
+#include <numeric>
+#include <random>
 
 // Испытание «Математика»
 int playMath()
@@ -40,32 +22,70 @@ int playMath()
     const char operations[5] = {'+', '*', '/', '/', '*'};
     const int answers[5] = {42, 56, 8, 12, 400};
 
+    // Создаём и перемешиваем порядок заданий
+    std::array<int, 5> order;
+    std::iota(order.begin(), order.end(), 0);
+
+    std::random_device randomDevice;
+    std::mt19937 generator(randomDevice());
+
+    std::shuffle(order.begin(), order.end(), generator);
+
     int score = 0;
 
     for (int round = 0; round < 5; ++round)
     {
+        int task = order[round];
+
         std::cout << "\nРаунд " << round + 1 << " из 5\n";
 
-        std::cout << firstNumbers[round] << " "
-                  << operations[round] << " "
-                  << secondNumbers[round] << " = ?\n";
+        std::cout << firstNumbers[task] << " "
+                  << operations[task] << " "
+                  << secondNumbers[task] << " = ?\n";
 
-        std::cout << "Ваш ответ: ";
+        std::string input;
 
-        int answer = readNumber();
-
-        if (answer == answers[round])
+        if (!readLineWithTimeout(input, 10))
         {
-            std::cout << "Правильно! +20 баллов\n";
-            score += 20;
+            std::cout << "Раунд пропущен. +0 баллов\n";
+            std::cout << "Правильный ответ: "
+                      << answers[task] << '\n';
         }
         else
         {
-            std::cout << "Неправильно. +0 баллов\n";
-            std::cout << "Правильный ответ: " << answers[round] << '\n';
+            try
+            {
+                std::size_t position = 0;
+                int answer = std::stoi(input, &position);
+
+                if (position != input.size())
+                {
+                    std::cout << "Некорректный ответ. +0 баллов\n";
+                    std::cout << "Правильный ответ: "
+                              << answers[task] << '\n';
+                }
+                else if (answer == answers[task])
+                {
+                    std::cout << "Правильно! +20 баллов\n";
+                    score += 20;
+                }
+                else
+                {
+                    std::cout << "Неправильно. +0 баллов\n";
+                    std::cout << "Правильный ответ: "
+                              << answers[task] << '\n';
+                }
+            }
+            catch (...)
+            {
+                std::cout << "Некорректный ответ. +0 баллов\n";
+                std::cout << "Правильный ответ: "
+                          << answers[task] << '\n';
+            }
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «МАТЕМАТИКА» завершено!\n";
