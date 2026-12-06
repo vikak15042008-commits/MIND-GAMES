@@ -1,10 +1,14 @@
 
 #include "../include/game.h"
+
 #include <iostream>
 #include <string>
 #include <random>
 #include <cctype>
 #include <chrono>
+#include <algorithm>
+#include <array>
+#include <numeric>
 
 // Испытание «Закономерности»
 int playPattern()
@@ -25,6 +29,15 @@ int playPattern()
     std::cout << "========================================\n";
     std::cout << "Найдите пропущенный символ в каждом ряду.\n";
     std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
+
+    // Создаём и перемешиваем порядок заданий
+    std::array<int, 5> order;
+    std::iota(order.begin(), order.end(), 0);
+
+    std::random_device randomDevice;
+    std::mt19937 generator(randomDevice());
+
+    std::shuffle(order.begin(), order.end(), generator);
 
     int score = 0;
 
@@ -139,7 +152,8 @@ int playPattern()
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «ЗАКОНОМЕРНОСТИ» завершено!\n";

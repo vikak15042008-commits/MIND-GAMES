@@ -1,9 +1,13 @@
 
 #include "../include/game.h"
+
 #include <iostream>
 #include <limits>
 #include <random>
 #include <chrono>
+#include <algorithm>
+#include <array>
+#include <numeric>
 
 // Вспомогательная функция для чтения числа
 namespace
@@ -42,6 +46,15 @@ int playMath()
     std::cout << "========================================\n";
     std::cout << "Решите математические примеры и уравнения.\n";
     std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
+
+    // Создаём и перемешиваем порядок заданий
+    std::array<int, 5> order;
+    std::iota(order.begin(), order.end(), 0);
+
+    std::random_device randomDevice;
+    std::mt19937 generator(randomDevice());
+
+    std::shuffle(order.begin(), order.end(), generator);
 
     int score = 0;
 
@@ -134,7 +147,8 @@ int playMath()
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «МАТЕМАТИКА» завершено!\n";

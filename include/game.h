@@ -18,6 +18,10 @@ struct GameResults {
     int totalScore = 0;
 };
 
+// Ввод данных
+bool readNumber(int& number);
+bool readLineWithTimeout(std::string& answer, int seconds);
+
 // Главное меню
 void showMenu();
 void showRules();
