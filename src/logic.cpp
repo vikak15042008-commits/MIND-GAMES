@@ -1,4 +1,3 @@
-
 #include "../include/game.h"
 
 #include <iostream>
@@ -8,23 +7,82 @@
 #include <array>
 #include <algorithm>
 #include <numeric>
+#include <string>
+#include <thread>
+#include <conio.h>
 
-// Вспомогательная функция для чтения числа
+// Вспомогательная функция для чтения числа с живым обратным отсчётом
 namespace
 {
-    int readNumber()
+    bool readNumberWithCountdown(int timeLimitSeconds, int& resultNumber, long long& elapsedSecOut)
     {
-        int number;
+        std::string userInput;
+        auto startTime = std::chrono::steady_clock::now();
+        int lastRemaining = -1;
+        bool startedTyping = false;
 
-        while (!(std::cin >> number))
+        while (true)
         {
-            std::cout << "Введите корректное число: ";
+            auto now = std::chrono::steady_clock::now();
+            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count();
+            int elapsed = static_cast<int>(elapsedMs / 1000);
+            int remaining = timeLimitSeconds - elapsed;
 
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            if (remaining <= 0)
+            {
+                elapsedSecOut = timeLimitSeconds;
+                std::cout << "\rОсталось времени: 0 сек.   \n";
+                return false;
+            }
+
+            if (!startedTyping && remaining != lastRemaining)
+            {
+                lastRemaining = remaining;
+                std::cout << "\rОсталось времени: " << remaining << " сек.   " << std::flush;
+            }
+
+            if (_kbhit())
+            {
+                int ch = _getch();
+
+                if (ch == '\r' || ch == '\n')
+                {
+                    if (startedTyping && !userInput.empty() && userInput != "-")
+                    {
+                        try
+                        {
+                            resultNumber = std::stoi(userInput);
+                            auto endTime = std::chrono::steady_clock::now();
+                            elapsedSecOut = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count() / 1000;
+                            std::cout << '\n';
+                            return elapsedSecOut <= timeLimitSeconds;
+                        }
+                        catch (...)
+                        {
+                            userInput.clear();
+                            std::cout << "\nВведите корректное число: " << std::flush;
+                        }
+                    }
+                }
+                else if ((ch == '\b' || ch == 127) && startedTyping && !userInput.empty())
+                {
+                    userInput.pop_back();
+                    std::cout << "\b \b" << std::flush;
+                }
+                else if ((ch >= '0' && ch <= '9') || (ch == '-' && userInput.empty()))
+                {
+                    if (!startedTyping)
+                    {
+                        startedTyping = true;
+                        std::cout << "\nВаш ответ: ";
+                    }
+                    userInput.push_back(static_cast<char>(ch));
+                    std::cout << static_cast<char>(ch) << std::flush;
+                }
+            }
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
-
-        return number;
     }
 }
 
@@ -39,13 +97,13 @@ int playLogic()
     std::uniform_int_distribution<int> stepDist(2, 5);
     std::uniform_int_distribution<int> missingDist(1, 4);
 
-    const int timeLimit = 10;
+    const int timeLimit = 20;
 
     std::cout << "\n========================================\n";
     std::cout << "                 ЛОГИКА\n";
     std::cout << "========================================\n";
     std::cout << "Найдите пропущенное число в каждой последовательности.\n";
-    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
+    std::cout << "Всего 5 раундов. На каждый ответ даётся " << timeLimit << " секунд! (20 баллов за раунд)\n";
 
     // Создаём и перемешиваем порядок заданий
     std::array<int, 5> order;
@@ -57,7 +115,6 @@ int playLogic()
     std::shuffle(order.begin(), order.end(), generator);
 
     int score = 0;
-
     for (int round = 0; round < 5; ++round)
     {
         std::array<int, 5> seq{};
@@ -116,23 +173,20 @@ int playLogic()
             }
         }
 
-        std::cout << "\nВаш ответ(лимит " << timeLimit << " сек.): ";
+        std::cout << "\nВаш ответ (лимит " << timeLimit << " сек.):\n";
 
-        auto startTime = std::chrono::steady_clock::now();
-        int answer = readNumber();
-        auto endTime = std::chrono::steady_clock::now();
+        int answer = 0;
+        long long elapsedSec = 0;
+        bool inTime = readNumberWithCountdown(timeLimit, answer, elapsedSec);
 
-        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
-        long long elapsedSec = elapsedMs / 1000;
-
-        if (elapsedMs > timeLimit * 1000)
+        if (!inTime)
         {
-            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Время вышло! (" << elapsedSec << " сек.). +0 баллов\n";
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
         else if (answer == correctAnswer)
         {
-            std::cout << "Верно! (" << elapsedSec << "сек.) +20 баллов\n";
+            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
             score += 20;
         }
         else
@@ -141,8 +195,7 @@ int playLogic()
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Текущий результат: "
-                  << score << "/100 баллов\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «ЛОГИКА» завершено!\n";
