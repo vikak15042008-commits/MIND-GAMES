@@ -1,26 +1,51 @@
 
 #include "../include/game.h"
 
+#include <iostream>
+#include <limits>
+#include <random>
+#include <chrono>
 #include <algorithm>
 #include <array>
 #include <numeric>
-#include <random>
+
+// Вспомогательная функция для чтения числа
+namespace
+{
+    int readNumber()
+    {
+        int number;
+
+        while (!(std::cin >> number))
+        {
+            std::cout << "Введите корректное число: ";
+
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        }
+
+        return number;
+    }
+}
 
 // Испытание «Математика»
 int playMath()
 {
-    std::cout << "\n====================================\n";
-    std::cout << "             МАТЕМАТИКА\n";
-    std::cout << "====================================\n";
+    std::random_device rd;
+    std::mt19937 gen(rd());
 
-    std::cout << "Решите математические примеры.\n";
-    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
+    std::uniform_int_distribution<int> typeDist(0, 5);
+    std::uniform_int_distribution<int> numDist(2, 15);
+    std::uniform_int_distribution<int> multDist(2, 9);
+    std::uniform_int_distribution<int> rootDist(3, 14);
 
-    const int firstNumbers[5] = {15, 8, 72, 144, 25};
-    const int secondNumbers[5] = {27, 7, 9, 12, 16};
+    const int timeLimit = 10;
 
-    const char operations[5] = {'+', '*', '/', '/', '*'};
-    const int answers[5] = {42, 56, 8, 12, 400};
+    std::cout << "\n========================================\n";
+    std::cout << "                 МАТЕМАТИКА\n";
+    std::cout << "========================================\n";
+    std::cout << "Решите математические примеры и уравнения.\n";
+    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
 
     // Создаём и перемешиваем порядок заданий
     std::array<int, 5> order;
@@ -35,53 +60,91 @@ int playMath()
 
     for (int round = 0; round < 5; ++round)
     {
-        int task = order[round];
+        int type = typeDist(gen);
+        int correctAnswer = 0;
 
         std::cout << "\nРаунд " << round + 1 << " из 5\n";
 
-        std::cout << firstNumbers[task] << " "
-                  << operations[task] << " "
-                  << secondNumbers[task] << " = ?\n";
-
-        std::string input;
-
-        if (!readLineWithTimeout(input, 10))
+        if (type == 0)
         {
-            std::cout << "Раунд пропущен. +0 баллов\n";
-            std::cout << "Правильный ответ: "
-                      << answers[task] << '\n';
+            int a = numDist(gen) + 5;
+            int b = multDist(gen);
+            int c = multDist(gen);
+            correctAnswer = a + b * c;
+
+            std::cout << a << " + " << b << " * " << c << " = ?\n";
+        }
+        else if (type == 1)
+        {
+            int b = numDist(gen);
+            int diff = multDist(gen) + 1;
+            int a = b + diff;
+            int c = multDist(gen);
+            correctAnswer = (a - b) * c;
+
+            std::cout << "(" << a << " - " << b << ") * " << c << " = ?\n";
+        }
+        else if (type == 2)
+        {
+            int quotient = multDist(gen) + 2;
+            int b = multDist(gen);
+            int a = quotient * b;
+            int c = numDist(gen);
+            correctAnswer = quotient + c;
+
+            std::cout << a << " / " << b << " + " << c << " = ?\n";
+        }
+        else if (type == 3)
+        {
+            int x = multDist(gen) + 1;
+            int b = multDist(gen);
+            int c = numDist(gen);
+            int result = x * b + c;
+            correctAnswer = x;
+
+            std::cout << "Найдите '?':  ? * " << b << " + " << c << " = " << result << "\n";
+        }
+        else if (type == 4)
+        {
+            int a = rootDist(gen);
+            int b = numDist(gen);
+            correctAnswer = (a * a) + b;
+
+            std::cout << a << "^2 + " << b << " = ?\n";
         }
         else
         {
-            try
-            {
-                std::size_t position = 0;
-                int answer = std::stoi(input, &position);
+            int root = rootDist(gen);
+            int square = root * root;
+            int b = multDist(gen);
+            correctAnswer = root * b;
 
-                if (position != input.size())
-                {
-                    std::cout << "Некорректный ответ. +0 баллов\n";
-                    std::cout << "Правильный ответ: "
-                              << answers[task] << '\n';
-                }
-                else if (answer == answers[task])
-                {
-                    std::cout << "Правильно! +20 баллов\n";
-                    score += 20;
-                }
-                else
-                {
-                    std::cout << "Неправильно. +0 баллов\n";
-                    std::cout << "Правильный ответ: "
-                              << answers[task] << '\n';
-                }
-            }
-            catch (...)
-            {
-                std::cout << "Некорректный ответ. +0 баллов\n";
-                std::cout << "Правильный ответ: "
-                          << answers[task] << '\n';
-            }
+            std::cout << "sqrt(" << square << ") * " << b << " = ?\n";
+        }
+
+        std::cout << "Ваш ответ(лимит " << timeLimit << "сек.): ";
+
+        auto startTime = std::chrono::steady_clock::now();
+        int answer = readNumber();
+        auto endTime = std::chrono::steady_clock::now();
+
+        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+        long long elapsedSec = elapsedMs / 1000;
+
+        if (elapsedMs > timeLimit * 1000)
+        {
+            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+        }
+        else if (answer == correctAnswer)
+        {
+            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
+            score += 20;
+        }
+        else
+        {
+            std::cout << "Неверно. +0 баллов\n";
+            std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
         std::cout << "Текущий результат: "
