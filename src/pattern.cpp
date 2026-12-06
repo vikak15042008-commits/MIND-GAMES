@@ -1,4 +1,3 @@
-
 #include "../include/game.h"
 
 #include <iostream>
@@ -9,6 +8,74 @@
 #include <algorithm>
 #include <array>
 #include <numeric>
+#include <thread>
+#include <conio.h>
+
+namespace
+{
+    // Возвращает true, если игрок успел ввести ответ вовремя, и false, если время вышло
+    bool readAnswerWithCountdown(int timeLimitSeconds, std::string& userInput, long long& elapsedSecOut)
+    {
+        userInput.clear();
+        auto startTime = std::chrono::steady_clock::now();
+        int lastRemaining = -1;
+        bool startedTyping = false;
+
+        while (true)
+        {
+            auto now = std::chrono::steady_clock::now();
+            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count();
+            int elapsed = static_cast<int>(elapsedMs / 1000);
+            int remaining = timeLimitSeconds - elapsed;
+
+            if (remaining <= 0)
+            {
+                elapsedSecOut = timeLimitSeconds;
+                std::cout << "\rОсталось времени: 0 сек.   \n";
+                return false;
+            }
+
+            if (!startedTyping && remaining != lastRemaining)
+            {
+                lastRemaining = remaining;
+                std::cout << "\rОсталось времени: " << remaining << " сек.   " << std::flush;
+            }
+
+            if (_kbhit())
+            {
+                int ch = _getch();
+
+                if (ch == '\r' || ch == '\n')
+                {
+                    if (startedTyping && !userInput.empty())
+                    {
+                        auto endTime = std::chrono::steady_clock::now();
+                        elapsedSecOut = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count() / 1000;
+                        std::cout << '\n';
+                        return elapsedSecOut <= timeLimitSeconds;
+                    }
+                }
+                else if ((ch == '\b' || ch == 127) && startedTyping && !userInput.empty())
+                {
+                    userInput.pop_back();
+                    std::cout << "\b \b" << std::flush;
+                }
+                else if (ch >= 32 && ch <= 126)
+                {
+                    if (!startedTyping)
+                    {
+                        startedTyping = true;
+                        std::cout << "\nВаш ответ: ";
+                    }
+                    userInput.push_back(static_cast<char>(ch));
+                    std::cout << static_cast<char>(ch) << std::flush;
+                }
+            }
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        }
+    }
+}
 
 // Испытание «Закономерности»
 int playPattern()
@@ -22,13 +89,13 @@ int playPattern()
     std::uniform_int_distribution<int> symDist(0, 5);
 
     const std::string symbols = "*#@$&%";
-    const int timeLimit = 10;
+    const int timeLimit = 15;
 
     std::cout << "\n========================================\n";
-    std::cout << "                ЗАКОНОМЕРНОСТИ\n";
+    std::cout << "            ЗАКОНОМЕРНОСТИ\n";
     std::cout << "========================================\n";
-    std::cout << "Найдите пропущенный символ в каждом ряду.\n";
-    std::cout << "Всего 5 раундов. На каждый ответ дается " << timeLimit << " секунд!(20 баллов за раунд)\n";
+    std::cout << "Найдите пропущенный символ, который должен стоять на месте [?].\n";
+    std::cout << "Всего 5 раундов. На каждый ответ даётся " << timeLimit << " секунд! (20 баллов за раунд)\n";
 
     // Создаём и перемешиваем порядок заданий
     std::array<int, 5> order;
@@ -47,7 +114,8 @@ int playPattern()
         std::string pattern;
 
         if (type == 0)
-        {
+
+{
             char c1 = static_cast<char>('A' + letterDist(gen));
             char c2 = static_cast<char>('A' + letterDist(gen));
             char c3 = static_cast<char>('A' + letterDist(gen));
@@ -117,7 +185,15 @@ int playPattern()
         std::cout << "Последовательность: ";
         for (size_t i = 0; i < pattern.size(); ++i)
         {
-            std::cout << pattern[i];
+            if (pattern[i] == '?')
+            {
+                std::cout << "[?]";
+            }
+            else
+            {
+                std::cout << pattern[i];
+            }
+
             if (i + 1 < pattern.size())
             {
                 std::cout << ' ';
@@ -125,25 +201,21 @@ int playPattern()
         }
         std::cout << '\n';
 
-        std::cout << "Введите пропущенный символ(лимит " << timeLimit << "сек.): ";
+        std::cout << "Какой символ должен стоять на месте [?]? (лимит " << timeLimit << " сек.):\n";
 
-        auto startTime = std::chrono::steady_clock::now();
         std::string answer;
-        std::cin >> answer;
-        auto endTime = std::chrono::steady_clock::now();
+        long long elapsedSec = 0;
+        bool inTime = readAnswerWithCountdown(timeLimit, answer, elapsedSec);
 
-        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
-        long long elapsedSec = elapsedMs / 1000;
-
-        if (elapsedMs > timeLimit * 1000)
+        if (!inTime)
         {
-            std::cout << "Время вышло! (" << elapsedSec << "сек.). +0 баллов\n";
+            std::cout << "Время вышло! (" << elapsedSec << " сек.). +0 баллов\n";
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
         else if (answer.size() == 1 &&
                  static_cast<char>(std::toupper(static_cast<unsigned char>(answer.front()))) == correctAnswer)
         {
-            std::cout << "Верно! (" << elapsedSec << "сек.) +20 баллов\n";
+            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
             score += 20;
         }
         else
@@ -152,8 +224,7 @@ int playPattern()
             std::cout << "Правильный ответ: " << correctAnswer << '\n';
         }
 
-        std::cout << "Текущий результат: "
-                  << score << "/100 баллов\n";
+        std::cout << "Текущий результат: " << score << "/100 баллов\n";
     }
 
     std::cout << "\nИспытание «ЗАКОНОМЕРНОСТИ» завершено!\n";
