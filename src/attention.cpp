@@ -1,22 +1,33 @@
 
+#include "../include/console.h"
 #include "../include/game.h"
 
+#include <iostream>
 #include <string>
 #include <array>
 #include <algorithm>
-#include <numeric>
 #include <random>
 
 // Испытание «Внимание»
 int playAttention()
 {
+    Console::clearScreen();
+
+    std::cout << Console::purple << Console::bold;
     std::cout << "\n====================================\n";
     std::cout << "              ВНИМАНИЕ\n";
     std::cout << "====================================\n";
+    std::cout << Console::reset;
 
-    std::cout << "Посчитайте, сколько раз встречается заданный символ.\n";
-    std::cout << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n";
-    std::cout << "На каждый ответ даётся 10 секунд.\n";
+    std::cout << Console::white
+              << "Посчитайте, сколько раз встречается заданный символ.\n"
+              << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n"
+              << "На каждый ответ даётся 10 секунд.\n\n"
+              << Console::reset;
+
+    std::cout << Console::gray
+              << "Esc — прервать испытание и вернуться в меню.\n"
+              << Console::reset;
 
     const std::array<std::string, 5> sequences =
     {
@@ -46,13 +57,18 @@ int playAttention()
     {
         int task = order[round];
 
-        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "\n" << Console::cyan << Console::bold;
+        std::cout << "Раунд " << round + 1 << " из 5\n";
+        std::cout << Console::reset;
 
         std::cout << "Последовательность: "
-                  << sequences[task] << '\n';
+                  << Console::gold << Console::bold
+                  << sequences[task]
+                  << Console::reset << '\n';
 
         std::cout << "Сколько раз встречается символ '"
-                  << targets[task] << "'?\n";
+                  << Console::gold << targets[task]
+                  << Console::reset << "'?\n";
 
         int correctCount = 0;
 
@@ -66,11 +82,30 @@ int playAttention()
 
         std::string input;
 
-        if (!readLineWithTimeout(input, 10))
+        std::cout << Console::cyan
+                  << "Ваш ответ: "
+                  << Console::reset;
+
+        InputStatus status = readLineWithTimeout(input, 10);
+
+        if (status == InputStatus::Cancelled)
         {
+            std::cout << "\n" << Console::red
+                      << "Испытание прервано.\n"
+                      << Console::reset;
+
+            return -1;
+        }
+
+        if (status == InputStatus::Timeout)
+        {
+            std::cout << Console::red
+                      << "Время вышло! +0 баллов\n"
+                      << Console::reset;
+
             std::cout << "Правильный ответ: "
-                      << correctCount << '\n';
-            std::cout << "За раунд начислено 0 баллов.\n";
+                      << Console::green << correctCount
+                      << Console::reset << '\n';
         }
         else
         {
@@ -87,23 +122,34 @@ int playAttention()
 
             if (valid && std::stoi(input) == correctCount)
             {
-                std::cout << "Правильно! +20 баллов\n";
+                std::cout << Console::green << Console::bold
+                          << "Правильно! +20 баллов\n"
+                          << Console::reset;
+
                 score += 20;
             }
             else
             {
-                std::cout << "Неправильно. +0 баллов\n";
+                std::cout << Console::red
+                          << "Неправильно. +0 баллов\n"
+                          << Console::reset;
+
                 std::cout << "Правильный ответ: "
-                          << correctCount << '\n';
+                          << Console::green << correctCount
+                          << Console::reset << '\n';
             }
         }
 
         std::cout << "Текущий результат: "
-                  << score << "/100 баллов\n";
+                  << Console::cyan << Console::bold
+                  << score << "/100 баллов\n"
+                  << Console::reset;
     }
 
-    std::cout << "\nИспытание «ВНИМАНИЕ» завершено!\n";
+    std::cout << "\n" << Console::green << Console::bold;
+    std::cout << "Испытание «ВНИМАНИЕ» завершено!\n";
     std::cout << "Ваш результат: " << score << "/100 баллов\n";
+    std::cout << Console::reset;
 
     return score;
 }

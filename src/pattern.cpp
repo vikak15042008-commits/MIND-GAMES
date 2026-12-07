@@ -1,85 +1,20 @@
+
+#include "../include/console.h"
 #include "../include/game.h"
 
 #include <iostream>
 #include <string>
 #include <random>
 #include <cctype>
-#include <chrono>
 #include <algorithm>
 #include <array>
 #include <numeric>
-#include <thread>
-#include <conio.h>
-
-namespace
-{
-    // Возвращает true, если игрок успел ввести ответ вовремя, и false, если время вышло
-    bool readAnswerWithCountdown(int timeLimitSeconds, std::string& userInput, long long& elapsedSecOut)
-    {
-        userInput.clear();
-        auto startTime = std::chrono::steady_clock::now();
-        int lastRemaining = -1;
-        bool startedTyping = false;
-
-        while (true)
-        {
-            auto now = std::chrono::steady_clock::now();
-            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count();
-            int elapsed = static_cast<int>(elapsedMs / 1000);
-            int remaining = timeLimitSeconds - elapsed;
-
-            if (remaining <= 0)
-            {
-                elapsedSecOut = timeLimitSeconds;
-                std::cout << "\rОсталось времени: 0 сек.   \n";
-                return false;
-            }
-
-            if (!startedTyping && remaining != lastRemaining)
-            {
-                lastRemaining = remaining;
-                std::cout << "\rОсталось времени: " << remaining << " сек.   " << std::flush;
-            }
-
-            if (_kbhit())
-            {
-                int ch = _getch();
-
-                if (ch == '\r' || ch == '\n')
-                {
-                    if (startedTyping && !userInput.empty())
-                    {
-                        auto endTime = std::chrono::steady_clock::now();
-                        elapsedSecOut = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count() / 1000;
-                        std::cout << '\n';
-                        return elapsedSecOut <= timeLimitSeconds;
-                    }
-                }
-                else if ((ch == '\b' || ch == 127) && startedTyping && !userInput.empty())
-                {
-                    userInput.pop_back();
-                    std::cout << "\b \b" << std::flush;
-                }
-                else if (ch >= 32 && ch <= 126)
-                {
-                    if (!startedTyping)
-                    {
-                        startedTyping = true;
-                        std::cout << "\nВаш ответ: ";
-                    }
-                    userInput.push_back(static_cast<char>(ch));
-                    std::cout << static_cast<char>(ch) << std::flush;
-                }
-            }
-
-            std::this_thread::sleep_for(std::chrono::milliseconds(30));
-        }
-    }
-}
 
 // Испытание «Закономерности»
 int playPattern()
 {
+    Console::clearScreen();
+
     std::random_device rd;
     std::mt19937 gen(rd());
 
@@ -91,20 +26,27 @@ int playPattern()
     const std::string symbols = "*#@$&%";
     const int timeLimit = 15;
 
+    std::cout << Console::purple << Console::bold;
     std::cout << "\n========================================\n";
     std::cout << "            ЗАКОНОМЕРНОСТИ\n";
     std::cout << "========================================\n";
-    std::cout << "Найдите пропущенный символ, который должен стоять на месте [?].\n";
-    std::cout << "Всего 5 раундов. На каждый ответ даётся " << timeLimit << " секунд! (20 баллов за раунд)\n";
+    std::cout << Console::reset;
+
+    std::cout << Console::white
+              << "Найдите пропущенный символ, который должен стоять на месте [?].\n"
+              << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n"
+              << "На каждый ответ даётся " << timeLimit << " секунд.\n\n"
+              << Console::reset;
+
+    std::cout << Console::gray
+              << "Esc — прервать испытание и вернуться в меню.\n"
+              << Console::reset;
 
     // Создаём и перемешиваем порядок заданий
     std::array<int, 5> order;
     std::iota(order.begin(), order.end(), 0);
 
-    std::random_device randomDevice;
-    std::mt19937 generator(randomDevice());
-
-    std::shuffle(order.begin(), order.end(), generator);
+    std::shuffle(order.begin(), order.end(), gen);
 
     int score = 0;
 
@@ -114,14 +56,16 @@ int playPattern()
         std::string pattern;
 
         if (type == 0)
-
-{
+        {
             char c1 = static_cast<char>('A' + letterDist(gen));
             char c2 = static_cast<char>('A' + letterDist(gen));
             char c3 = static_cast<char>('A' + letterDist(gen));
+
             if (c2 == c1)
             {
-                c2 = (c1 == 'Z') ? 'A' : static_cast<char>(c1 + 1);
+                c2 = (c1 == 'Z')
+                    ? 'A'
+                    : static_cast<char>(c1 + 1);
             }
 
             std::string trio;
@@ -152,8 +96,15 @@ int playPattern()
         else if (type == 2)
         {
             int step = stepDist(gen);
-            std::uniform_int_distribution<int> safeStartDist(0, 25 - step * 5);
-            char startChar = static_cast<char>('A' + safeStartDist(gen));
+
+            std::uniform_int_distribution<int> safeStartDist(
+                0,
+                25 - step * 5
+            );
+
+            char startChar = static_cast<char>(
+                'A' + safeStartDist(gen)
+            );
 
             for (int i = 0; i < 6; ++i)
             {
@@ -176,18 +127,28 @@ int playPattern()
             }
         }
 
-        std::uniform_int_distribution<int> missingDist(1, static_cast<int>(pattern.size()) - 1);
+        std::uniform_int_distribution<int> missingDist(
+            1,
+            static_cast<int>(pattern.size()) - 1
+        );
+
         int missingIndex = missingDist(gen);
         char correctAnswer = pattern[missingIndex];
+
         pattern[missingIndex] = '?';
 
-        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "\n" << Console::cyan << Console::bold;
+        std::cout << "Раунд " << round + 1 << " из 5\n";
+        std::cout << Console::reset;
+
         std::cout << "Последовательность: ";
+
         for (size_t i = 0; i < pattern.size(); ++i)
         {
             if (pattern[i] == '?')
             {
-                std::cout << "[?]";
+                std::cout << Console::gold << Console::bold
+                          << "[?]" << Console::reset;
             }
             else
             {
@@ -199,36 +160,77 @@ int playPattern()
                 std::cout << ' ';
             }
         }
-        std::cout << '\n';
 
-        std::cout << "Какой символ должен стоять на месте [?]? (лимит " << timeLimit << " сек.):\n";
+        std::cout << "\n\nКакой символ должен стоять на месте [?]?\n";
 
         std::string answer;
-        long long elapsedSec = 0;
-        bool inTime = readAnswerWithCountdown(timeLimit, answer, elapsedSec);
+        long long elapsedSeconds = 0;
 
-        if (!inTime)
+        std::cout << Console::cyan
+                  << "Ваш ответ: "
+                  << Console::reset;
+
+        InputStatus status = readLineWithTimeout(
+            answer,
+            timeLimit,
+            &elapsedSeconds
+        );
+
+        if (status == InputStatus::Cancelled)
         {
-            std::cout << "Время вышло! (" << elapsedSec << " сек.). +0 баллов\n";
-            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+            std::cout << "\n" << Console::red
+                      << "Испытание прервано.\n"
+                      << Console::reset;
+
+            return -1;
         }
-        else if (answer.size() == 1 &&
-                 static_cast<char>(std::toupper(static_cast<unsigned char>(answer.front()))) == correctAnswer)
+
+        if (status == InputStatus::Timeout)
         {
-            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
+            std::cout << Console::red
+                      << "Время вышло! +0 баллов\n"
+                      << Console::reset;
+
+            std::cout << "Правильный ответ: "
+                      << Console::green << correctAnswer
+                      << Console::reset << '\n';
+        }
+        else if (
+            answer.size() == 1 &&
+            static_cast<char>(
+                std::toupper(
+                    static_cast<unsigned char>(answer.front())
+                )
+            ) == correctAnswer
+        )
+        {
+            std::cout << Console::green << Console::bold
+                      << "Верно! +20 баллов\n"
+                      << Console::reset;
+
             score += 20;
         }
         else
         {
-            std::cout << "Неверно. +0 баллов\n";
-            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+            std::cout << Console::red
+                      << "Неверно. +0 баллов\n"
+                      << Console::reset;
+
+            std::cout << "Правильный ответ: "
+                      << Console::green << correctAnswer
+                      << Console::reset << '\n';
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << Console::cyan << Console::bold
+                  << score << "/100 баллов\n"
+                  << Console::reset;
     }
 
-    std::cout << "\nИспытание «ЗАКОНОМЕРНОСТИ» завершено!\n";
+    std::cout << "\n" << Console::green << Console::bold;
+    std::cout << "Испытание «ЗАКОНОМЕРНОСТИ» завершено!\n";
     std::cout << "Ваш результат: " << score << "/100 баллов\n";
+    std::cout << Console::reset;
 
     return score;
 }
