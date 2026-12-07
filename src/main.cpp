@@ -1,4 +1,5 @@
 #include "../include/game.h"
+#include "../include/console.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -11,6 +12,7 @@ int main()
     SetConsoleOutputCP(CP_UTF8);
 #endif
 
+    Console::enableColors();
     showMenu();
 
     return 0;

@@ -18,9 +18,26 @@ struct GameResults {
     int totalScore = 0;
 };
 
-// Ввод данных
-bool readNumber(int& number);
-bool readLineWithTimeout(std::string& answer, int seconds);
+// Результат ввода
+enum class InputStatus
+{
+    Completed,
+    Timeout,
+    Cancelled
+};
+
+// Ввод числа без ограничения по времени
+InputStatus readNumber(int& number);
+
+// Ввод строки с ограничением по времени
+InputStatus readLineWithTimeout(
+    std::string& answer,
+    int seconds,
+    long long* elapsedSeconds = nullptr
+);
+
+// Ожидание Enter с ограничением по времени
+InputStatus waitForEnterWithTimeout(int seconds);
 
 // Главное меню
 void showMenu();

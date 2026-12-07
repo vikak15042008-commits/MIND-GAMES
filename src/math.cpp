@@ -1,94 +1,19 @@
+
+#include "../include/console.h"
 #include "../include/game.h"
 
 #include <iostream>
-#include <limits>
 #include <random>
-#include <chrono>
-#include <algorithm>
 #include <array>
 #include <numeric>
+#include <algorithm>
 #include <string>
-#include <thread>
-#include <conio.h>
-
-// Вспомогательная функция для чтения числа с живым обратным отсчётом
-namespace
-{
-    bool readNumberWithCountdown(int timeLimitSeconds, int& resultNumber, long long& elapsedSecOut)
-    {
-        std::string userInput;
-        auto startTime = std::chrono::steady_clock::now();
-        int lastRemaining = -1;
-        bool startedTyping = false;
-
-        while (true)
-        {
-            auto now = std::chrono::steady_clock::now();
-            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count();
-            int elapsed = static_cast<int>(elapsedMs / 1000);
-            int remaining = timeLimitSeconds - elapsed;
-
-            if (remaining <= 0)
-            {
-                elapsedSecOut = timeLimitSeconds;
-                std::cout << "\rОсталось времени: 0 сек.   \n";
-                return false;
-            }
-
-            if (!startedTyping && remaining != lastRemaining)
-            {
-                lastRemaining = remaining;
-                std::cout << "\rОсталось времени: " << remaining << " сек.   " << std::flush;
-            }
-
-            if (_kbhit())
-            {
-                int ch = _getch();
-
-                if (ch == '\r' || ch == '\n')
-                {
-                    if (startedTyping && !userInput.empty() && userInput != "-")
-                    {
-                        try
-                        {
-                            resultNumber = std::stoi(userInput);
-                            auto endTime = std::chrono::steady_clock::now();
-                            elapsedSecOut = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count() / 1000;
-                            std::cout << '\n';
-                            return elapsedSecOut <= timeLimitSeconds;
-                        }
-                        catch (...)
-                        {
-                            userInput.clear();
-                            std::cout << "\nВведите корректное число: " << std::flush;
-                        }
-                    }
-                }
-                else if ((ch == '\b' || ch == 127) && startedTyping && !userInput.empty())
-                {
-                    userInput.pop_back();
-                    std::cout << "\b \b" << std::flush;
-                }
-                else if ((ch >= '0' && ch <= '9') || (ch == '-' && userInput.empty()))
-                {
-                    if (!startedTyping)
-                    {
-                        startedTyping = true;
-                        std::cout << "\nВаш ответ: ";
-                    }
-                    userInput.push_back(static_cast<char>(ch));
-                    std::cout << static_cast<char>(ch) << std::flush;
-                }
-            }
-
-            std::this_thread::sleep_for(std::chrono::milliseconds(30));
-        }
-    }
-}
 
 // Испытание «Математика»
 int playMath()
 {
+    Console::clearScreen();
+
     std::random_device rd;
     std::mt19937 gen(rd());
 
@@ -99,34 +24,47 @@ int playMath()
 
     const int timeLimit = 15;
 
+    std::cout << Console::purple << Console::bold;
     std::cout << "\n========================================\n";
     std::cout << "               МАТЕМАТИКА\n";
     std::cout << "========================================\n";
-    std::cout << "Решите математические примеры и уравнения.\n";
-    std::cout << "Всего 5 раундов. На каждый ответ даётся " << timeLimit << " секунд! (20 баллов за раунд)\n";
+    std::cout << Console::reset;
+
+    std::cout << Console::white
+              << "Решите математические примеры и уравнения.\n"
+              << "Всего 5 раундов. За каждый правильный ответ — 20 баллов.\n"
+              << "На каждый ответ даётся " << timeLimit << " секунд.\n\n"
+              << Console::reset;
+
+    std::cout << Console::gray
+              << "Esc — прервать испытание и вернуться в меню.\n"
+              << Console::reset;
 
     // Создаём и перемешиваем порядок заданий
     std::array<int, 5> order;
     std::iota(order.begin(), order.end(), 0);
 
-    std::random_device randomDevice;
-    std::mt19937 generator(randomDevice());
-
-    std::shuffle(order.begin(), order.end(), generator);
+    std::shuffle(order.begin(), order.end(), gen);
 
     int score = 0;
+
     for (int round = 0; round < 5; ++round)
     {
         int type = typeDist(gen);
         int correctAnswer = 0;
 
-        std::cout << "\nРаунд " << round + 1 << " из 5\n";
+        std::cout << "\n" << Console::cyan << Console::bold;
+        std::cout << "Раунд " << round + 1 << " из 5\n";
+        std::cout << Console::reset;
+
+        std::cout << Console::gold << Console::bold;
 
         if (type == 0)
         {
             int a = numDist(gen) + 5;
             int b = multDist(gen);
             int c = multDist(gen);
+
             correctAnswer = a + b * c;
 
             std::cout << a << " + " << b << " * " << c << " = ?\n";
@@ -137,9 +75,11 @@ int playMath()
             int diff = multDist(gen) + 1;
             int a = b + diff;
             int c = multDist(gen);
+
             correctAnswer = (a - b) * c;
 
-            std::cout << "(" << a << " - " << b << ") * " << c << " = ?\n";
+            std::cout << "(" << a << " - " << b
+                      << ") * " << c << " = ?\n";
         }
         else if (type == 2)
         {
@@ -147,9 +87,11 @@ int playMath()
             int b = multDist(gen);
             int a = quotient * b;
             int c = numDist(gen);
+
             correctAnswer = quotient + c;
 
-            std::cout << a << " / " << b << " + " << c << " = ?\n";
+            std::cout << a << " / " << b
+                      << " + " << c << " = ?\n";
         }
         else if (type == 3)
         {
@@ -157,14 +99,17 @@ int playMath()
             int b = multDist(gen);
             int c = numDist(gen);
             int result = x * b + c;
+
             correctAnswer = x;
 
-            std::cout << "Найдите '?': ? * " << b << " + " << c << " = " << result << "\n";
+            std::cout << "Найдите '?': ? * " << b
+                      << " + " << c << " = " << result << "\n";
         }
         else if (type == 4)
         {
             int a = rootDist(gen);
             int b = numDist(gen);
+
             correctAnswer = (a * a) + b;
 
             std::cout << a << "^2 + " << b << " = ?\n";
@@ -174,38 +119,95 @@ int playMath()
             int root = rootDist(gen);
             int square = root * root;
             int b = multDist(gen);
+
             correctAnswer = root * b;
 
-            std::cout << "sqrt(" << square << ") * " << b << " = ?\n";
+            std::cout << "sqrt(" << square << ") * "
+                      << b << " = ?\n";
         }
 
-        std::cout << "Ваш ответ (лимит " << timeLimit << " сек.):\n";
+        std::cout << Console::reset;
 
         int answer = 0;
-        long long elapsedSec = 0;
-        bool inTime = readNumberWithCountdown(timeLimit, answer, elapsedSec);
+        long long elapsedSeconds = 0;
+        std::string input;
 
-        if (!inTime)
+        std::cout << "\n" << Console::cyan
+                  << "Ваш ответ: "
+                  << Console::reset;
+
+        InputStatus status = readLineWithTimeout(
+            input,
+            timeLimit,
+            &elapsedSeconds
+        );
+
+        if (status == InputStatus::Cancelled)
         {
-            std::cout << "Время вышло! (" << elapsedSec << " сек.). +0 баллов\n";
-            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+            std::cout << "\n" << Console::red
+                      << "Испытание прервано.\n"
+                      << Console::reset;
+
+            return -1;
         }
-        else if (answer == correctAnswer)
+
+        if (status == InputStatus::Timeout)
         {
-            std::cout << "Верно! (" << elapsedSec << " сек.) +20 баллов\n";
-            score += 20;
+            std::cout << Console::red
+                      << "Время вышло! +0 баллов\n"
+                      << Console::reset;
+
+            std::cout << "Правильный ответ: "
+                      << Console::green << correctAnswer
+                      << Console::reset << '\n';
         }
         else
         {
-            std::cout << "Неверно. +0 баллов\n";
-            std::cout << "Правильный ответ: " << correctAnswer << '\n';
+            try
+            {
+                size_t position = 0;
+                answer = std::stoi(input, &position);
+
+                if (position != input.size())
+                {
+                    answer = 0;
+                }
+            }
+            catch (...)
+            {
+                answer = 0;
+            }
+
+            if (answer == correctAnswer)
+            {
+                std::cout << Console::green << Console::bold
+                          << "Верно! +20 баллов\n"
+                          << Console::reset;
+
+                score += 20;
+            }
+            else
+            {
+                std::cout << Console::red
+                          << "Неверно. +0 баллов\n"
+                          << Console::reset;
+
+                std::cout << "Правильный ответ: "
+                          << Console::green << correctAnswer
+                          << Console::reset << '\n';
+            }
         }
 
-        std::cout << "Текущий результат: " << score << "/100 баллов\n";
+        std::cout << "Текущий результат: "
+                  << Console::cyan << Console::bold
+                  << score << "/100 баллов\n"
+                  << Console::reset;
     }
 
-    std::cout << "\nИспытание «МАТЕМАТИКА» завершено!\n";
+    std::cout << "\n" << Console::green << Console::bold;
+    std::cout << "Испытание «МАТЕМАТИКА» завершено!\n";
     std::cout << "Ваш результат: " << score << "/100 баллов\n";
+    std::cout << Console::reset;
 
     return score;
 }
