@@ -372,3 +372,16 @@ InputStatus waitForEnterWithTimeout(int seconds)
         false
     );
 }
+// Ожидание Enter без ограничения по времени
+InputStatus waitForEnter()
+{
+    std::string unused;
+
+    return readInput(
+        unused,
+        0,
+        nullptr,
+        false,
+        false
+    );
+}

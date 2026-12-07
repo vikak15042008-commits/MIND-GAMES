@@ -38,6 +38,8 @@ InputStatus readLineWithTimeout(
 
 // Ожидание Enter с ограничением по времени
 InputStatus waitForEnterWithTimeout(int seconds);
+// Ожидание Enter без ограничения по времени
+InputStatus waitForEnter();
 
 // Главное меню
 void showMenu();

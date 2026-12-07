@@ -1,5 +1,9 @@
 
+#include "../include/console.h"
 #include "../include/game.h"
+
+#include <iostream>
+#include <string>
 
 // Подсчёт общего количества баллов
 void calculateResults(GameResults& results)
@@ -15,35 +19,68 @@ void calculateResults(GameResults& results)
 // Отображение итоговых результатов
 void showResults(const GameResults& results)
 {
+    Console::clearScreen();
+    // Заголовок итогового экрана
     std::cout << "\n";
+    std::cout << Console::purple << Console::bold;
     std::cout << "========================================\n";
-    std::cout << "             ИТОГИ ИГРЫ\n";
+    std::cout << "               ИТОГИ ИГРЫ\n";
     std::cout << "========================================\n";
+    std::cout << Console::reset;
 
-    std::cout << "\nИгрок: " << results.playerName << "\n";
+    // Имя игрока
+    std::cout << "\n";
+    std::cout << Console::gold << Console::bold
+              << "ИГРОК: "
+              << Console::white << results.playerName
+              << Console::reset << "\n";
 
-    std::cout << "\nРЕЗУЛЬТАТЫ ИСПЫТАНИЙ:\n";
-    std::cout << "----------------------------------------\n";
+    // Результаты отдельных испытаний
+    std::cout << "\n";
+    std::cout << Console::cyan << Console::bold
+              << "              РЕЗУЛЬТАТЫ ИСПЫТАНИЙ\n"
+              << Console::reset;
 
-    std::cout << "ПАМЯТЬ:          "
-              << results.memoryScore << "/100\n";
+    std::cout << Console::gray
+              << "----------------------------------------\n"
+              << Console::reset;
 
-    std::cout << "ВНИМАНИЕ:        "
-              << results.attentionScore << "/100\n";
+    std::cout << Console::cyan << "  ПАМЯТЬ:          "
+              << Console::green << Console::bold
+              << results.memoryScore << "/100\n"
+              << Console::reset;
 
-    std::cout << "ЛОГИКА:          "
-              << results.logicScore << "/100\n";
+    std::cout << Console::cyan << "  ВНИМАНИЕ:        "
+              << Console::green << Console::bold
+              << results.attentionScore << "/100\n"
+              << Console::reset;
 
-    std::cout << "МАТЕМАТИКА:      "
-              << results.mathScore << "/100\n";
+    std::cout << Console::cyan << "  ЛОГИКА:          "
+              << Console::green << Console::bold
+              << results.logicScore << "/100\n"
+              << Console::reset;
 
-    std::cout << "ЗАКОНОМЕРНОСТИ:  "
-              << results.patternScore << "/100\n";
+    std::cout << Console::cyan << "  МАТЕМАТИКА:      "
+              << Console::green << Console::bold
+              << results.mathScore << "/100\n"
+              << Console::reset;
 
-    std::cout << "----------------------------------------\n";
+    std::cout << Console::cyan << "  ЗАКОНОМЕРНОСТИ:  "
+              << Console::green << Console::bold
+              << results.patternScore << "/100\n"
+              << Console::reset;
 
-    std::cout << "ОБЩИЙ РЕЗУЛЬТАТ: "
-              << results.totalScore << "/500 баллов\n";
+    std::cout << Console::gray
+              << "----------------------------------------\n"
+              << Console::reset;
+
+    // Общий результат
+    std::cout << "\n";
+    std::cout << Console::gold << Console::bold
+              << "          ОБЩИЙ РЕЗУЛЬТАТ\n"
+              << "             "
+              << results.totalScore << "/500 БАЛЛОВ\n"
+              << Console::reset;
 
     // Определение уровня игрока
     std::string level;
@@ -69,7 +106,25 @@ void showResults(const GameResults& results)
         level = "НОВИЧОК";
     }
 
-    std::cout << "\nВАШ УРОВЕНЬ: " << level << "\n";
+    // Главный акцент итогового экрана — уровень игрока
+    std::cout << "\n\n";
+    std::cout << Console::purple << Console::bold;
+    std::cout << "========================================\n";
+    std::cout << "                                        \n";
+    std::cout << "             ВАШ УРОВЕНЬ                \n";
+    std::cout << "                                        \n";
+    std::cout << "========================================\n";
+    std::cout << Console::reset;
+
+    std::cout << "\n";
+    std::cout << Console::gold << Console::bold
+              << "             >>> " << level << " <<<\n"
+              << Console::reset;
+
+    std::cout << "\n";
+    std::cout << Console::purple << Console::bold;
+    std::cout << "========================================\n";
+    std::cout << Console::reset;
 
     // Определение сильной и слабой сторон
     const int scores[5] =
@@ -106,29 +161,47 @@ void showResults(const GameResults& results)
         }
     }
 
-    std::cout << "\nВАША СИЛЬНАЯ СТОРОНА:\n";
+    // Сильная сторона игрока
+    std::cout << "\n";
+    std::cout << Console::green << Console::bold
+              << "  ВАША СИЛЬНАЯ СТОРОНА:\n"
+              << Console::reset;
 
     for (int i = 0; i < 5; ++i)
     {
         if (scores[i] == highest)
         {
-            std::cout << "- " << names[i]
-                      << " (" << highest << "/100)\n";
+            std::cout << Console::green << Console::bold
+                      << "  + " << names[i]
+                      << " (" << highest << "/100)\n"
+                      << Console::reset;
         }
     }
 
-    std::cout << "\nЧТО МОЖНО УЛУЧШИТЬ:\n";
+    // Область для улучшения
+    std::cout << "\n";
+    std::cout << Console::red << Console::bold
+              << "  ЧТО МОЖНО УЛУЧШИТЬ:\n"
+              << Console::reset;
 
     for (int i = 0; i < 5; ++i)
     {
         if (scores[i] == lowest)
         {
-            std::cout << "- " << names[i]
-                      << " (" << lowest << "/100)\n";
+            std::cout << Console::red
+                      << "  - " << names[i]
+                      << " (" << lowest << "/100)\n"
+                      << Console::reset;
         }
     }
 
-    std::cout << "\n========================================\n";
-    std::cout << "          СПАСИБО ЗА ИГРУ!\n";
+    // Завершение игры
+    std::cout << "\n";
+    std::cout << Console::purple << Console::bold;
     std::cout << "========================================\n";
+    std::cout << "                                        \n";
+    std::cout << "           СПАСИБО ЗА ИГРУ!             \n";
+    std::cout << "                                        \n";
+    std::cout << "========================================\n";
+    std::cout << Console::reset;
 }

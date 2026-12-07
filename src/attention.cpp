@@ -28,7 +28,29 @@ int playAttention()
     std::cout << Console::gray
               << "Esc — прервать испытание и вернуться в меню.\n"
               << Console::reset;
+        std::cout << "\n" << Console::gold << Console::bold
+              << "Нажмите Enter, чтобы начать испытание.\n"
+              << Console::reset;
 
+    InputStatus startStatus = waitForEnter();
+
+    if (startStatus == InputStatus::Cancelled)
+    {
+        std::cout << "\n" << Console::red
+                  << "Испытание прервано.\n"
+                  << Console::reset;
+
+        return -1;
+    }
+
+    Console::clearScreen();
+
+    std::cout << Console::purple << Console::bold;
+    std::cout << "\n====================================\n";
+    std::cout << "              ВНИМАНИЕ\n";
+    std::cout << "====================================\n";
+    std::cout << Console::reset;
+    
     const std::array<std::string, 5> sequences =
     {
         "ABACADAEAF",

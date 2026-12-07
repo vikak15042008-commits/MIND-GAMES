@@ -36,7 +36,10 @@ namespace
     // Ожидание нажатия Enter
     void pauseForEnter()
     {
-        std::cout << "\nНажмите Enter, чтобы продолжить...";
+        std::cout << "\n" << Console::gold
+                << "Нажмите Enter, чтобы продолжить..."
+                << Console::reset;
+
         std::cin.get();
     }
 
@@ -75,13 +78,15 @@ namespace
 
         pauseForEnter();
 
-        // Испытание «Память»
+                // Испытание «Память»
         results.memoryScore = playMemory();
 
         if (results.memoryScore == -1)
         {
             goto cancelled;
         }
+
+        pauseForEnter();
 
         // Испытание «Внимание»
         results.attentionScore = playAttention();
@@ -91,6 +96,8 @@ namespace
             goto cancelled;
         }
 
+        pauseForEnter();
+
         // Испытание «Логика»
         results.logicScore = playLogic();
 
@@ -98,6 +105,8 @@ namespace
         {
             goto cancelled;
         }
+
+        pauseForEnter();
 
         // Испытание «Математика»
         results.mathScore = playMath();
@@ -107,6 +116,8 @@ namespace
             goto cancelled;
         }
 
+        pauseForEnter();
+
         // Испытание «Закономерности»
         results.patternScore = playPattern();
 
@@ -114,6 +125,8 @@ namespace
         {
             goto cancelled;
         }
+
+        pauseForEnter();
 
         // Подсчёт и отображение итогового результата
         calculateResults(results);
